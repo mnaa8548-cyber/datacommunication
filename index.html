@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Data Communications — A Study in Connection</title>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:ital,wght@0,200;0,300;0,400;0,500;1,200;1,300&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ivory:   #050207;
+  --cream:   #110e20;
+  --petal:   #181328;
+  --rose:    #ff4ccf;
+  --rose-dk: #d10086;
+  --blush:   #ff8feb;
+  --gold:    #ff79d4;
+  --gold-lt: #ffb3f1;
+  --taupe:   #c9b0e0;
+  --ink:     #f9efff;
+  --ink-soft:#d8c4ed;
+  --sage:    #8c7aa3;
+  --rule:    rgba(255,76,207,0.22);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  line-height:1.8;
+  overflow-x:hidden;
+}
+
+::selection{background:rgba(255,76,207,0.35);color:var(--ivory);}
+
+/* ── FLOATING PETALS (CSS only) ── */
+.petal-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.petal{
+  position:absolute;width:6px;height:10px;
+  background:var(--blush);border-radius:50% 50% 50% 0/60% 60% 40% 40%;
+  opacity:0;animation:fall linear infinite;
+}
+.petal:nth-child(1){left:8%;animation-duration:18s;animation-delay:0s;width:5px;height:9px;background:rgba(255,76,207,0.55);}
+.petal:nth-child(2){left:20%;animation-duration:22s;animation-delay:3s;width:7px;height:12px;background:rgba(255,76,207,0.35);}
+.petal:nth-child(3){left:35%;animation-duration:16s;animation-delay:7s;width:4px;height:8px;background:rgba(255,76,207,0.5);}
+.petal:nth-child(4){left:55%;animation-duration:24s;animation-delay:1s;width:6px;height:11px;background:rgba(209,0,134,0.4);}
+.petal:nth-child(5){left:70%;animation-duration:19s;animation-delay:5s;width:5px;height:9px;background:rgba(255,76,207,0.45);}
+.petal:nth-child(6){left:85%;animation-duration:21s;animation-delay:9s;width:7px;height:12px;background:rgba(255,76,207,0.3);}
+.petal:nth-child(7){left:45%;animation-duration:17s;animation-delay:12s;width:4px;height:8px;background:rgba(255,76,207,0.48);}
+.petal:nth-child(8){left:62%;animation-duration:23s;animation-delay:4s;width:6px;height:10px;background:rgba(255,76,207,0.4);}
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:0;}
+  10%{opacity:0.6;}
+  90%{opacity:0.4;}
+  100%{transform:translateY(110vh) rotate(360deg);opacity:0;}
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(5,5,8,0.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--rule);
+  height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 4rem;
+}
+.nav-logo{
+  font-family:'Pinyon Script',cursive;
+  font-size:1.9rem;color:var(--rose);
+  letter-spacing:0.02em;
+}
+.nav-links{display:flex;gap:2.8rem;list-style:none;}
+.nav-links a{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ink-soft);text-decoration:none;
+  position:relative;transition:color 0.3s;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;
+  height:1px;background:var(--rose);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.3s ease;
+}
+.nav-links a:hover{color:var(--rose);}
+.nav-links a:hover::after{transform:scaleX(1);}
+.nav-right{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:0.82rem;color:var(--ink-soft);
+}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:grid;grid-template-columns:1.1fr 0.9fr;
+  padding-top:68px;position:relative;overflow:hidden;
+}
+
+.hero::before{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,76,207,0.25) 0%,transparent 72%);
+  top:-100px;right:-100px;pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(209,0,134,0.16) 0%,transparent 72%);
+  bottom:0;left:200px;pointer-events:none;
+}
+
+.hero-left{
+  padding:5rem 3rem 4rem 4rem;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;z-index:1;
+}
+
+.eyebrow{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:0.72rem;letter-spacing:0.35em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:2rem;
+  display:flex;align-items:center;gap:1.2rem;
+}
+.eyebrow::before{content:'';width:36px;height:1px;background:var(--rose);opacity:0.5;}
+
+.hero-title{
+  font-family:'Italiana',serif;
+  font-size:clamp(3.2rem,5.5vw,6.5rem);
+  line-height:1.0;color:var(--ink);
+  margin-bottom:1rem;
+}
+.hero-title .script{
+  font-family:'Pinyon Script',cursive;
+  font-size:0.75em;color:var(--rose);
+  display:block;line-height:1.1;
+  margin-left:1.5rem;
+}
+
+.hero-sub{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:1.15rem;color:var(--ink-soft);
+  max-width:440px;line-height:1.75;margin-bottom:2.8rem;
+  border-left:2px solid var(--rose);padding-left:1.2rem;
+}
+
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn{
+  display:inline-block;padding:0.85rem 2.2rem;
+  font-family:'Jost',sans-serif;font-weight:400;
+  font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;
+  text-decoration:none;border-radius:0;
+  transition:all 0.3s;cursor:pointer;border:none;
+}
+.btn-filled{background:var(--rose);color:var(--ivory);}
+.btn-filled:hover{background:var(--rose-dk);transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,76,207,0.28);}
+.btn-ghost{background:transparent;color:var(--rose);border:1px solid var(--rose);}
+.btn-ghost:hover{background:rgba(255,76,207,0.14);}
+
+.hero-right{
+  display:flex;align-items:center;justify-content:center;
+  padding:4rem 3rem;position:relative;z-index:1;
+}
+.profile-float{
+  position:relative;width:360px;
+}
+.profile-img{
+  width:100%;aspect-ratio:3/4;
+  background:linear-gradient(160deg,#120014 0%,#2c0035 40%,#5b0069 100%);
+  border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Italiana',serif;font-size:6rem;color:rgba(255,255,255,0.35);
+  position:relative;overflow:hidden;
+  box-shadow:0 20px 80px rgba(255,76,207,0.18);
+}
+.profile-img::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 25%,rgba(255,255,255,0.16),transparent 55%);
+}
+.profile-img .initials{
+  font-family:'Pinyon Script',cursive;
+  font-size:5rem;color:rgba(255,255,255,0.8);
+  position:relative;z-index:1;
+}
+.green-label{
+  position:absolute;top:1.5rem;left:-1rem;
+  background:rgba(255,255,255,0.05);
+  font-family:'Jost',sans-serif;font-weight:400;
+  font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--rose);padding:6px 14px;
+  box-shadow:0 4px 24px rgba(255,76,207,0.12);
+  border:1px solid rgba(255,76,207,0.14);
+}
+.profile-card-info{
+  position:absolute;bottom:-2rem;right:-1.5rem;
+  background:rgba(15,8,24,0.96);
+  border:1px solid rgba(255,76,207,0.14);
+  padding:1.4rem 1.8rem;
+  box-shadow:0 8px 32px rgba(255,76,207,0.12);
+  min-width:220px;
+}
+.pci-name{font-family:'Italiana',serif;font-size:1.3rem;color:var(--ink);margin-bottom:0.2rem;}
+.pci-id{font-family:'Jost',sans-serif;font-size:0.68rem;letter-spacing:0.18em;color:var(--rose);margin-bottom:0.6rem;}
+.pci-uni{font-family:'EB Garamond',serif;font-style:italic;font-size:0.82rem;color:var(--ink-soft);}
+
+.ornament{
+  text-align:center;color:var(--gold-lt);
+  font-size:1.4rem;letter-spacing:0.3em;
+  margin:0.5rem 0;
+  user-select:none;
+}
+
+/* ── SECTION WRAPPERS ── */
+.section{padding:6rem 4rem;position:relative;}
+.section-inner{max-width:1080px;margin:0 auto;}
+.section.alt-bg{background:var(--cream);}
+.section.petal-bg{background:var(--petal);}
+
+.sec-eyebrow{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:0.8rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.sec-eyebrow::before{content:'';width:24px;height:1px;background:var(--rose);}
+.sec-title{
+  font-family:'Italiana',serif;
+  font-size:clamp(2rem,4vw,3.6rem);color:var(--ink);
+  margin-bottom:0.8rem;
+}
+.sec-intro{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:1.05rem;color:var(--ink-soft);
+  max-width:620px;line-height:1.8;margin-bottom:3.5rem;
+}
+
+/* ── ABOUT ── */
+.about-cols{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+.about-block h3{
+  font-family:'Italiana',serif;font-size:1.6rem;
+  color:var(--rose);margin-bottom:0.8rem;
+}
+.about-block p{font-size:0.95rem;color:var(--ink-soft);line-height:1.85;margin-bottom:0.9rem;}
+.pill-row{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;}
+.pill{
+  background:rgba(255,76,207,0.14);color:var(--rose);
+  font-family:'Jost',sans-serif;font-weight:400;
+  font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;
+  padding:4px 14px;border-radius:20px;
+}
+
+/* ── TELEGRAPH ── */
+.telegraph-frame{
+  background:var(--cream);
+  border:1px solid rgba(255,76,207,0.14);
+  border-radius:2px;
+  padding:3rem;
+  box-shadow:0 4px 40px rgba(140,110,90,0.08);
+  margin-bottom:3rem;
+  position:relative;
+}
+.telegraph-frame::before{
+  content:'✦ Telegraph Diagram ✦';
+  position:absolute;top:-0.75rem;left:50%;transform:translateX(-50%);
+  background:var(--ivory);
+  font-family:'Pinyon Script',cursive;font-size:1.2rem;
+  color:var(--gold);padding:0 1rem;
+}
+.telegraph-cols{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:2rem;}
+.telegraph-block h3{
+  font-family:'Italiana',serif;font-size:1.5rem;color:var(--rose-dk);margin-bottom:0.8rem;
+}
+.telegraph-block p{font-size:0.9rem;color:var(--ink-soft);line-height:1.85;margin-bottom:0.7rem;}
+
+/* ── TOPICS GRID ── */
+.topics-masonry{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;}
+.topic-tile{
+  background:var(--ivory);
+  border:1px solid var(--rule);
+  padding:2rem 1.8rem;
+  position:relative;overflow:hidden;
+  transition:transform 0.3s,box-shadow 0.3s;
+  opacity:0;transform:translateY(24px);
+}
+.topic-tile.vis{opacity:1;transform:none;}
+.topic-tile::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--blush),var(--rose),var(--blush));
+}
+.topic-tile:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(140,110,90,0.12);}
+.tile-num{
+  font-family:'Pinyon Script',cursive;font-size:2rem;
+  color:var(--gold-lt);display:block;margin-bottom:0.3rem;line-height:1;
+}
+.tile-title{
+  font-family:'Italiana',serif;font-size:1.15rem;
+  color:var(--ink);margin-bottom:0.6rem;
+}
+.tile-body{font-size:0.85rem;color:var(--taupe);line-height:1.75;}
+
+/* ── NEW TOPIC EXTRA NOTES ── */
+.topic-extra{
+  margin-top:0.8rem;
+  padding-top:0.8rem;
+  border-top:1px solid var(--rule);
+  font-size:0.82rem;color:var(--ink-soft);line-height:1.75;
+}
+.topic-extra strong{color:var(--rose-dk);}
+
+/* ── VIDEO ── */
+.video-container{
+  max-width:760px;margin:0 auto;
+  border:1px solid var(--rule);
+  box-shadow:0 8px 48px rgba(140,110,90,0.13);
+  position:relative;padding-bottom:56.25%;height:0;overflow:hidden;
+}
+.video-container iframe{
+  position:absolute;top:0;left:0;width:100%;height:100%;border:none;
+}
+
+/* ── INSPIRATION ── */
+.inspo-list{display:flex;flex-direction:column;gap:2.5rem;max-width:820px;margin:0 auto;}
+.inspo-item{
+  display:grid;grid-template-columns:80px 1fr;gap:0 2.5rem;
+  padding-bottom:2.5rem;border-bottom:1px solid var(--rule);
+  opacity:0;transform:translateX(-20px);transition:opacity 0.6s,transform 0.6s;
+}
+.inspo-item.vis{opacity:1;transform:none;}
+.inspo-num{
+  font-family:'Pinyon Script',cursive;font-size:3.5rem;
+  color:var(--blush);line-height:1;padding-top:0.2rem;
+}
+.inspo-quote{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:1.2rem;color:var(--ink);line-height:1.55;margin-bottom:0.6rem;
+}
+.inspo-attr{
+  font-family:'Jost',sans-serif;font-weight:400;
+  font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:0.8rem;
+}
+.inspo-body{font-size:0.88rem;color:var(--taupe);line-height:1.75;}
+
+/* ── SATELLITE SECTION (new) ── */
+.satellite-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2.5rem;}
+.sat-card{
+  background:var(--ivory);border:1px solid var(--rule);
+  padding:1.8rem;text-align:center;
+  transition:transform 0.3s,box-shadow 0.3s;
+  position:relative;overflow:hidden;
+}
+.sat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--blush),var(--rose),var(--blush));
+}
+.sat-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(140,110,90,0.12);}
+.sat-icon{font-size:2rem;display:block;margin-bottom:0.6rem;}
+.sat-name{font-family:'Italiana',serif;font-size:1.3rem;color:var(--rose-dk);margin-bottom:0.3rem;}
+.sat-alt{font-family:'Jost',sans-serif;font-size:0.68rem;letter-spacing:0.15em;color:var(--rose);margin-bottom:0.8rem;}
+.sat-desc{font-size:0.85rem;color:var(--taupe);line-height:1.75;}
+
+.orbit-table{width:100%;border-collapse:collapse;margin-top:1.5rem;font-size:0.85rem;}
+.orbit-table th{
+  font-family:'Jost',sans-serif;font-weight:400;font-size:0.68rem;
+  letter-spacing:0.15em;text-transform:uppercase;color:var(--rose-dk);
+  padding:0.8rem 1rem;text-align:left;border-bottom:2px solid var(--rule);
+  background:var(--cream);
+}
+.orbit-table td{
+  padding:0.75rem 1rem;border-bottom:1px solid var(--rule);
+  color:var(--ink-soft);line-height:1.6;
+}
+.orbit-table td:first-child{font-family:'Italiana',serif;font-size:1rem;color:var(--rose-dk);}
+.orbit-table tr:hover td{background:var(--cream);}
+
+/* ── ETHERNET / WIRELESS (new) ── */
+.eth-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.eth-block h3{font-family:'Italiana',serif;font-size:1.5rem;color:var(--rose-dk);margin-bottom:0.8rem;}
+.eth-block p{font-size:0.9rem;color:var(--ink-soft);line-height:1.85;margin-bottom:0.7rem;}
+.compare-table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:0.83rem;}
+.compare-table th{
+  font-family:'Jost',sans-serif;font-weight:400;font-size:0.65rem;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--rose-dk);
+  padding:0.6rem 0.8rem;text-align:left;border-bottom:2px solid var(--rule);
+  background:var(--cream);
+}
+.compare-table td{padding:0.6rem 0.8rem;border-bottom:1px solid var(--rule);color:var(--ink-soft);}
+.compare-table td:first-child{color:var(--ink);font-weight:400;}
+
+/* ── EVOLUTION TIMELINE (new) ── */
+.timeline{position:relative;padding-left:2.5rem;display:flex;flex-direction:column;gap:0;}
+.timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,var(--rose),var(--blush),transparent);
+}
+.tl-item{padding:0 0 2.8rem 2rem;position:relative;}
+.tl-dot{
+  position:absolute;left:-2.9rem;top:0.3rem;
+  width:12px;height:12px;border-radius:50%;
+  border:2px solid var(--rose);background:var(--ivory);
+}
+.tl-era{font-family:'Jost',sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--rose);margin-bottom:0.3rem;}
+.tl-title{font-family:'Italiana',serif;font-size:1.3rem;color:var(--ink);margin-bottom:0.5rem;}
+.tl-body{font-size:0.88rem;color:var(--taupe);line-height:1.8;max-width:640px;}
+
+/* ── PGP / SECURITY (new) ── */
+.pgp-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:2.5rem;}
+.pgp-step{
+  background:var(--ivory);border:1px solid var(--rule);
+  padding:1.5rem 1.2rem;text-align:center;position:relative;
+}
+.pgp-step:not(:last-child)::after{
+  content:'→';position:absolute;right:-0.9rem;top:50%;transform:translateY(-50%);
+  font-size:1rem;color:var(--rose);z-index:2;background:var(--ivory);padding:0 4px;
+}
+.pgp-num{font-family:'Pinyon Script',cursive;font-size:1.8rem;color:var(--gold-lt);line-height:1;margin-bottom:0.3rem;}
+.pgp-title{font-family:'Italiana',serif;font-size:1rem;color:var(--rose-dk);margin-bottom:0.4rem;}
+.pgp-desc{font-size:0.8rem;color:var(--taupe);line-height:1.65;}
+
+.security-cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.security-box{background:var(--ivory);border:1px solid var(--rule);padding:1.8rem;}
+.security-box h4{font-family:'Italiana',serif;font-size:1.2rem;color:var(--rose-dk);margin-bottom:0.8rem;}
+.security-list{list-style:none;display:flex;flex-direction:column;gap:0.45rem;}
+.security-list li{
+  font-size:0.88rem;color:var(--ink-soft);
+  padding:0.4rem 0;border-bottom:1px solid var(--rule);
+  display:flex;align-items:baseline;gap:0.6rem;
+}
+.security-list li::before{content:'▸';color:var(--rose);font-size:0.65rem;flex-shrink:0;}
+
+/* ── RESOURCES / LINKS ── */
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.res-card{
+  background:rgba(15,8,24,0.96);border:1px solid rgba(255,76,207,0.14);
+  padding:1.8rem;text-decoration:none;
+  display:flex;flex-direction:column;gap:0.7rem;
+  transition:border-color 0.3s,transform 0.3s,box-shadow 0.3s;
+  opacity:0;transform:translateY(20px);
+}
+.res-card.vis{opacity:1;transform:none;}
+.res-card:hover{border-color:var(--rose);transform:translateY(-4px);box-shadow:0 12px 36px rgba(255,76,207,0.16);}
+.res-type{
+  font-family:'Jost',sans-serif;font-weight:400;
+  font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--rose);
+}
+.res-title{font-family:'Italiana',serif;font-size:1.1rem;color:var(--ink);}
+.res-desc{font-size:0.83rem;color:var(--ink-soft);line-height:1.7;flex:1;}
+.res-link{
+  font-family:'Jost',sans-serif;font-weight:400;
+  font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--rose);display:flex;align-items:center;gap:0.4rem;
+  margin-top:auto;
+}
+.res-link::after{content:'→';}
+
+/* ── DIVIDER ── */
+.divider{
+  text-align:center;padding:2.5rem 0;
+  font-family:'Pinyon Script',cursive;font-size:1.6rem;
+  color:var(--gold-lt);letter-spacing:0.5em;
+}
+
+/* ── PULL QUOTE ── */
+.pull-quote{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:clamp(1.4rem,2.8vw,2.2rem);
+  color:var(--ink);line-height:1.4;
+  max-width:780px;margin:0 auto;
+  text-align:center;padding:4rem 0;
+  border-top:1px solid rgba(255,76,207,0.14);border-bottom:1px solid rgba(255,76,207,0.14);
+  position:relative;
+}
+.pull-quote em{color:var(--rose);font-style:normal;}
+.pull-quote::before{
+  content:'\201C';
+  font-family:'Italiana',serif;font-style:normal;
+  font-size:6rem;color:var(--blush);
+  position:absolute;top:1.5rem;left:-1.5rem;line-height:1;
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--cream);color:var(--ink);
+  padding:4rem;
+  display:grid;grid-template-columns:1fr auto 1fr;
+  gap:2rem;align-items:center;
+}
+.footer-script{font-family:'Pinyon Script',cursive;font-size:2.2rem;color:var(--blush);display:block;margin-bottom:0.4rem;}
+.footer-sub{font-family:'Jost',sans-serif;font-weight:300;font-size:0.78rem;letter-spacing:0.1em;color:var(--ink-soft);}
+.footer-mid{
+  text-align:center;
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ink-soft);line-height:2.2;
+}
+.footer-right{
+  text-align:right;
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:0.9rem;color:var(--ink-soft);line-height:1.7;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.vis{opacity:1;transform:none;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:0 1.5rem;}
+  .nav-links{display:none;}
+  .hero{grid-template-columns:1fr;padding-top:68px;}
+  .hero-right{display:none;}
+  .hero-left{padding:4rem 1.5rem 3rem;}
+  .section{padding:4rem 1.5rem;}
+  .about-cols,.telegraph-cols,.topics-masonry,.res-grid,.inspo-item,
+  .satellite-grid,.eth-grid,.pgp-flow,.security-cols{grid-template-columns:1fr;}
+  footer{grid-template-columns:1fr;text-align:center;}
+  .footer-right{text-align:center;}
+  .pgp-step:not(:last-child)::after{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- FALLING PETALS -->
+<div class="petal-layer">
+  <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">DataComm</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#telegraph">Telegraph</a></li>
+    <li><a href="#satellite">Satellite</a></li>
+    <li><a href="https://docs.google.com/document/d/1Ogqbyru7Ib9Qp4jApj2e6duiKNNxvucu/edit?usp=sharing&ouid=114511506523422830340&rtpof=true&sd=true" target="_blank" rel="noopener">Assignment</a></li>
+    <li><a href="#ethernet">Ethernet</a></li>
+    <li><a href="#evolution">Evolution</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#topics">Topics</a></li>
+    <li><a href="#video">Watch</a></li>
+    <li><a href="#resources">Resources</a></li>
+  </ul>
+  <div class="nav-right">PUIS / 24210041</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="eyebrow">Data Communications · A Student Study</div>
+    <h1 class="hero-title">
+      The Art of
+      <span class="script">Connection</span>
+    </h1>
+    <p class="hero-sub">
+      An elegant journey through the science of how data travels — 
+      from the first electric pulse along a copper wire to the 
+      invisible waves that carry a billion conversations at once.
+    </p>
+    <div class="hero-ctas">
+      <a href="#topics" class="btn btn-filled">Explore the Study</a>
+      <a href="#resources" class="btn btn-ghost">View Resources</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="profile-float">
+      <div class="green-label">Student · Pentecost University</div>
+      <div class="profile-img" style="background-image:url('ChatGPT Image May 21, 2026, 02_25_23 PM.png');background-size:cover;background-position:center;">
+      </div>
+      <div class="profile-card-info">
+        <div class="pci-name">OKULEY MERCY NAA NORKOR</div>
+        <div class="pci-id">PUIS / 24210041</div>
+        <div class="pci-uni">ISA · Industrial Software Engineering · Pentecost University</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+<!-- ABOUT -->
+<div class="section alt-bg" id="about">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section I</div>
+    <h2 class="sec-title">About This Study</h2>
+    <p class="sec-intro">Data communication is the quiet architecture of our connected world — a discipline as precise as mathematics and as far-reaching as civilisation itself.</p>
+
+    <div class="about-cols">
+      <div class="about-block">
+        <h3>What Is Data Communication?</h3>
+        <p>At its heart, data communication is the exchange of information between devices through a transmission medium. Every email, video call, and GPS signal depends on the same elegant chain: a <strong>sender</strong> encodes information into a signal, that signal travels across a <strong>medium</strong> — wire, fibre, or air — and a <strong>receiver</strong> decodes it back into meaning.</p>
+        <p>The rules governing this exchange are called <em>protocols</em> — the grammar of the digital world. Without them, no two devices could ever understand each other.</p>
+        <p>Communication can be <em>simplex</em> (one direction only, like a TV broadcast), <em>half-duplex</em> (both directions but not at the same time, like a walkie-talkie), or <em>full-duplex</em> (both directions simultaneously, like a phone call).</p>
+        <div class="pill-row">
+          <span class="pill">Sender / Receiver</span>
+          <span class="pill">Protocols</span>
+          <span class="pill">Encoding</span>
+          <span class="pill">Transmission Media</span>
+          <span class="pill">Simplex / Duplex</span>
+        </div>
+      </div>
+      <div class="about-block">
+        <h3>A Short Bio</h3>
+        <p>She is a student at Pentecost University studying ISA — Industrial Software Engineering. Her curiosity is driven by the systems that connect our world and by the software that makes modern industry intelligent and responsive.</p>
+        <p>I believe that understanding how information moves is the foundation of building anything meaningful in technology. This portfolio represents my learning, my reflections, and my growing fascination with the beautiful complexity of networks.</p>
+        <div class="pill-row">
+          <span class="pill">OSI Model</span>
+          <span class="pill">Signal Theory</span>
+          <span class="pill">Network Security</span>
+          <span class="pill">TCP / IP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+      <!-- EVOLUTION (moved after About) -->
+      <div class="section" id="evolution">
+        <div class="section-inner">
+          <div class="sec-eyebrow">Prelude</div>
+          <h2 class="sec-title">Evolution of Data Communications</h2>
+          <p class="sec-intro">From the first electric pulses of the telegraph to today's global, encrypted networks, data communications has advanced through a handful of defining innovations. Understanding this evolution reveals why modern systems are designed the way they are.</p>
+
+          <div class="about-cols" style="margin-top:1.6rem;">
+            <div class="about-block">
+              <h3>Key Milestones</h3>
+              <p><strong>Telegraph & Telephone:</strong> Introduced long-distance electrical signalling and real‑time voice transmission.</p>
+              <p><strong>Analog → Digital:</strong> Shifts to digital modulation and encoding enabled more efficient, reliable transmission.</p>
+              <p><strong>Packet Switching:</strong> Breaking messages into packets (ARPANET) allowed resilient, shared networks.</p>
+              <p><strong>TCP/IP & The Internet:</strong> Universal addressing and end‑to‑end reliability scaled local networks into a global internet.</p>
+            </div>
+            <div class="about-block">
+              <h3>Recent Shifts</h3>
+              <p><strong>Optical Fibre & Wireless:</strong> Massive increases in capacity and mobility.</p>
+              <p><strong>Encryption & Privacy:</strong> Cryptography moved from niche to essential — protecting data in transit and at rest.</p>
+              <p><strong>Cloud & Edge:</strong> Decoupling compute and storage reshaped where and how data flows.</p>
+              <p><strong>Looking Ahead:</strong> Quantum-safe cryptography, pervasive IoT, and continued demand for low-latency global connectivity.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="timeline reveal" style="margin-top:1.8rem;">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-era">Pre-Electrical Era</div>
+            <div class="tl-title">Smoke Signals, Semaphore & Optical Telegraphs</div>
+            <div class="tl-body">Humanity's earliest long-distance communication used visual signals. Smoke signals encoded meaning through patterns; semaphore towers relayed arm-position codes across hilltops. These systems already embodied the core principles: a sender encoding a message, a transmission medium (line of sight / air), and a receiver decoding it. The agreed encoding was the first protocol. Limitations: weather-dependent, slow, low bandwidth, no privacy.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-era">1830s – 1870s</div>
+            <div class="tl-title">The Electrical Era: Telegraph & Telephone</div>
+            <div class="tl-body">Samuel Morse's telegraph (1837) transformed communication by encoding language as electrical pulses through copper wire. For the first time, messages could travel at the speed of electricity over thousands of kilometres. Alexander Graham Bell's telephone (1876) went further — transmitting the human voice as a continuous analogue electrical signal. These inventions introduced encoding, switching, repeaters, and the first commercial networks.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-era">1940s – 1960s</div>
+            <div class="tl-title">The Digital Revolution: Bits Replace Waves</div>
+            <div class="tl-body">Digital communication converts all information — voice, image, video, text — into binary digits (bits): 1s and 0s. Digital signals are far more resilient than analogue: they can be perfectly regenerated by repeaters, whereas analogue signals accumulate noise with every amplification. Shannon's Information Theory (1948) provided the mathematical framework, defining the maximum capacity of any channel — the Shannon Limit — and proving that reliable communication over noisy channels is always achievable below that limit.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-era">1969 – 1980s</div>
+            <div class="tl-title">ARPANET & the Birth of Packet Switching</div>
+            <div class="tl-body">ARPANET — the precursor to the internet — introduced packet switching: breaking data into small packets, routing them independently across a network, and reassembling them at the destination. Unlike circuit switching, which reserves a dedicated end-to-end path, packet switching shares network resources efficiently and routes around failures. TCP/IP, standardised in 1983, became the universal protocol of this new network — and remains so today.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-era">1990s – Present</div>
+            <div class="tl-title">The Modern Era: Fibre, Wireless & the Cloud</div>
+            <div class="tl-body">Fibre optic cables replaced copper for long-distance links, carrying data as pulses of light at terabit-per-second speeds with negligible signal loss. Wireless standards — Wi-Fi, 4G LTE, 5G — extended connectivity everywhere. Cloud computing centralised storage and processing. Today, Africa's expanding fibre and satellite networks are bringing billions online — completing a 200-year journey from smoke signals to LEO broadband.</div>
+          </div>
+        </div>
+      </div>
+
+  <div class="divider" style="background:var(--cream);">❧ &nbsp; ❧</div>
+
+<!-- TELEGRAPH -->
+<div class="section" id="telegraph">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section II</div>
+    <h2 class="sec-title">The Electric Telegraph</h2>
+    <p class="sec-intro">The telegraph was humanity's first long-distance electrical communication system — and the ancestor of every network we use today.</p>
+
+    <div class="telegraph-frame reveal">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:840px;display:block;margin:0 auto;">
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#C9897A" opacity="0.7"/>
+          </marker>
+          <filter id="soft">
+            <feGaussianBlur stdDeviation="2.5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="wireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#C9897A" stop-opacity="0.4"/>
+            <stop offset="50%" stop-color="#B8966E" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#C9897A" stop-opacity="0.4"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sender Panel -->
+        <rect x="10" y="15" width="185" height="290" rx="4" fill="#FAF7F2" stroke="#D4B896" stroke-width="1"/>
+        <text x="102" y="38" text-anchor="middle" font-family="Italiana,serif" font-size="12" fill="#9E5F52">Sender Station</text>
+        <line x1="30" y1="44" x2="175" y2="44" stroke="#D4B896" stroke-width="0.5"/>
+        <circle cx="70" cy="90" r="16" fill="none" stroke="#C9897A" stroke-width="1.2"/>
+        <text x="70" y="96" text-anchor="middle" font-size="18">🙋</text>
+        <text x="70" y="118" text-anchor="middle" font-family="Jost,sans-serif" font-size="8" fill="#8C7B70" font-weight="300">Operator</text>
+        <rect x="100" y="78" width="48" height="12" rx="3" fill="#B8966E" opacity="0.7" filter="url(#soft)"/>
+        <rect x="118" y="68" width="12" height="12" rx="2" fill="#9E5F52"/>
+        <circle cx="124" cy="64" r="7" fill="#C9897A" opacity="0.9" filter="url(#soft)"/>
+        <text x="124" y="104" text-anchor="middle" font-family="Jost,sans-serif" font-size="8" fill="#8C7B70" font-weight="300">Morse Key</text>
+        <text x="124" y="114" text-anchor="middle" font-family="Jost,sans-serif" font-size="7" fill="#B8966E" font-weight="300">(Encoder)</text>
+        <rect x="28" y="150" width="40" height="70" rx="3" fill="none" stroke="#B8966E" stroke-width="1.2"/>
+        <line x1="33" y1="162" x2="63" y2="162" stroke="#9E5F52" stroke-width="2"/>
+        <line x1="37" y1="170" x2="59" y2="170" stroke="#9E5F52" stroke-width="1.2"/>
+        <line x1="33" y1="178" x2="63" y2="178" stroke="#9E5F52" stroke-width="2"/>
+        <line x1="37" y1="186" x2="59" y2="186" stroke="#9E5F52" stroke-width="1.2"/>
+        <text x="48" y="232" text-anchor="middle" font-family="Jost,sans-serif" font-size="8" fill="#8C7B70" font-weight="300">Battery</text>
+        <rect x="15" y="250" width="170" height="46" rx="3" fill="#F3EDE3" stroke="#D4B896" stroke-width="0.8"/>
+        <text x="100" y="267" text-anchor="middle" font-family="Jost,sans-serif" font-size="7.5" fill="#9E5F52" font-weight="300" letter-spacing="1">ORIGINAL MESSAGE:</text>
+        <text x="100" y="283" text-anchor="middle" font-family="Italiana,serif" font-size="12" fill="#2E2420">"Hello, World"</text>
+
+        <!-- TRANSMISSION MEDIUM -->
+        <line x1="195" y1="120" x2="685" y2="120" stroke="url(#wireGrad)" stroke-width="1.8" marker-end="url(#arr2)"/>
+        <line x1="195" y1="148" x2="685" y2="148" stroke="#D4B896" stroke-width="1" stroke-dasharray="4 5" opacity="0.5"/>
+        <line x1="280" y1="80" x2="280" y2="200" stroke="#8C7B70" stroke-width="3" opacity="0.6"/>
+        <rect x="266" y="78" width="28" height="9" rx="2" fill="#B8966E" opacity="0.5"/>
+        <line x1="380" y1="80" x2="380" y2="200" stroke="#8C7B70" stroke-width="3" opacity="0.6"/>
+        <rect x="366" y="78" width="28" height="9" rx="2" fill="#B8966E" opacity="0.5"/>
+        <line x1="490" y1="80" x2="490" y2="200" stroke="#8C7B70" stroke-width="3" opacity="0.6"/>
+        <rect x="476" y="78" width="28" height="9" rx="2" fill="#B8966E" opacity="0.5"/>
+        <line x1="590" y1="80" x2="590" y2="200" stroke="#8C7B70" stroke-width="3" opacity="0.6"/>
+        <rect x="576" y="78" width="28" height="9" rx="2" fill="#B8966E" opacity="0.5"/>
+        <circle cx="240" cy="120" r="5" fill="#C9897A" opacity="0.9" filter="url(#soft)"/>
+        <rect x="255" y="115" width="16" height="10" rx="2" fill="#B8966E" opacity="0.75"/>
+        <circle cx="285" cy="120" r="5" fill="#C9897A" opacity="0.8"/>
+        <rect x="300" y="115" width="16" height="10" rx="2" fill="#B8966E" opacity="0.65"/>
+        <circle cx="330" cy="120" r="5" fill="#C9897A" opacity="0.7"/>
+        <rect x="400" y="115" width="16" height="10" rx="2" fill="#B8966E" opacity="0.6"/>
+        <circle cx="430" cy="120" r="5" fill="#C9897A" opacity="0.65"/>
+        <rect x="500" y="115" width="16" height="10" rx="2" fill="#B8966E" opacity="0.55"/>
+        <circle cx="530" cy="120" r="5" fill="#C9897A" opacity="0.6"/>
+        <text x="440" y="175" text-anchor="middle" font-family="Italiana,serif" font-size="12" fill="#8C7B70">Copper Wire</text>
+        <text x="440" y="190" text-anchor="middle" font-family="Jost,sans-serif" font-size="8" fill="#C9897A" font-weight="300" letter-spacing="3">· — · · — ·</text>
+        <text x="440" y="204" text-anchor="middle" font-family="Jost,sans-serif" font-size="7.5" fill="#8C7B70" font-weight="300">Electrical pulses · Morse Code</text>
+
+        <!-- Receiver Panel -->
+        <rect x="685" y="15" width="185" height="290" rx="4" fill="#FAF7F2" stroke="#D4B896" stroke-width="1"/>
+        <text x="777" y="38" text-anchor="middle" font-family="Italiana,serif" font-size="12" fill="#9E5F52">Receiver Station</text>
+        <line x1="705" y1="44" x2="858" y2="44" stroke="#D4B896" stroke-width="0.5"/>
+        <rect x="700" y="74" width="64" height="32" rx="3" fill="#F3EDE3" stroke="#C9897A" stroke-width="1.2"/>
+        <rect x="708" y="80" width="48" height="7" rx="2" fill="#C9897A" opacity="0.45"/>
+        <rect x="708" y="91" width="48" height="7" rx="2" fill="#C9897A" opacity="0.3"/>
+        <line x1="732" y1="106" x2="732" y2="120" stroke="#B8966E" stroke-width="1.5"/>
+        <rect x="716" y="120" width="32" height="10" rx="2" fill="#B8966E" opacity="0.5"/>
+        <text x="732" y="144" text-anchor="middle" font-family="Jost,sans-serif" font-size="8" fill="#8C7B70" font-weight="300">Sounder</text>
+        <text x="732" y="154" text-anchor="middle" font-family="Jost,sans-serif" font-size="7" fill="#B8966E" font-weight="300">(Decoder)</text>
+        <circle cx="820" cy="90" r="16" fill="none" stroke="#C9897A" stroke-width="1.2"/>
+        <text x="820" y="96" text-anchor="middle" font-size="18">🙋</text>
+        <text x="820" y="118" text-anchor="middle" font-family="Jost,sans-serif" font-size="8" fill="#8C7B70" font-weight="300">Operator</text>
+        <text x="820" y="128" text-anchor="middle" font-family="Jost,sans-serif" font-size="7" fill="#8C7B70" font-weight="300">Transcribes</text>
+        <rect x="690" y="250" width="180" height="46" rx="3" fill="#F3EDE3" stroke="#D4B896" stroke-width="0.8"/>
+        <text x="780" y="267" text-anchor="middle" font-family="Jost,sans-serif" font-size="7.5" fill="#9E5F52" font-weight="300" letter-spacing="1">DECODED MESSAGE:</text>
+        <text x="780" y="283" text-anchor="middle" font-family="Italiana,serif" font-size="12" fill="#2E2420">"Hello, World"</text>
+
+        <!-- Legend -->
+        <circle cx="20" cy="310" r="5" fill="#C9897A" opacity="0.8"/>
+        <text x="30" y="314" font-family="Jost,sans-serif" font-size="7.5" fill="#8C7B70" font-weight="300">Short pulse (dot)</text>
+        <rect x="120" y="305" width="14" height="9" rx="2" fill="#B8966E" opacity="0.7"/>
+        <text x="140" y="314" font-family="Jost,sans-serif" font-size="7.5" fill="#8C7B70" font-weight="300">Long pulse (dash)</text>
+        <line x1="250" y1="310" x2="285" y2="310" stroke="#C9897A" stroke-width="1.5" opacity="0.7"/>
+        <text x="292" y="314" font-family="Jost,sans-serif" font-size="7.5" fill="#8C7B70" font-weight="300">Signal wire</text>
+        <line x1="380" y1="310" x2="415" y2="310" stroke="#D4B896" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+        <text x="422" y="314" font-family="Jost,sans-serif" font-size="7.5" fill="#8C7B70" font-weight="300">Return (ground)</text>
+      </svg>
+    </div>
+
+    <div class="telegraph-cols reveal">
+      <div class="telegraph-block">
+        <h3>My Understanding</h3>
+        <p>The telegraph taught me something fundamental: every data communication system — no matter how complex — reduces to the same elegant chain. A sender encodes a message into a signal. That signal travels a medium. A receiver decodes it.</p>
+        <p>In the telegraph, the operator's key creates short (dot) or long (dash) electrical pulses — Morse code. The copper wire carries these pulses hundreds of miles. At the far end, an electromagnet clicks in response, and a trained operator translates the rhythm back into language.</p>
+        <p>The wire is the <em style="color:var(--rose-dk)">transmission medium</em>. Morse is the <em style="color:var(--rose-dk)">protocol</em>. The key is the <em style="color:var(--rose-dk)">encoder</em>. The sounder is the <em style="color:var(--rose-dk)">decoder</em>. All terms I use today in TCP/IP.</p>
+        <p>The telegraph also introduced the concept of <em style="color:var(--rose-dk)">repeaters</em> — stations placed every few hundred kilometres to receive a weakening signal and retransmit it at full strength. This is the same principle used in fibre optic amplifiers today.</p>
+      </div>
+      <div class="telegraph-block">
+        <h3>Why It Still Matters</h3>
+        <p>Samuel Morse didn't just invent a machine — he invented a philosophy of communication. The telegraph introduced: <strong style="color:var(--ink)">encoding</strong> (turning language into signals), <strong style="color:var(--ink)">repeaters</strong> to regenerate weakening signals over long distances, <strong style="color:var(--ink)">line discipline</strong> (only one sender at a time), and the concept of a shared <strong style="color:var(--ink)">protocol</strong>.</p>
+        <p>Every concept I study in data communications today — from error correction to multiplexing — has its roots in the problems telegraph engineers solved in the 1840s. The telegraph was, in every meaningful sense, the first internet.</p>
+        <p>The Morse alphabet itself is a beautiful early example of <em style="color:var(--rose-dk)">variable-length encoding</em> — common letters like E (·) and T (—) use short codes, while rare letters use longer ones. Shannon would later formalise this insight as entropy-based compression.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PULL QUOTE -->
+<!-- PULL QUOTE removed -->
+
+<!-- SATELLITE COMMUNICATION (NEW) -->
+<div class="section alt-bg" id="satellite">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section III · New</div>
+    <h2 class="sec-title">Satellite Communication</h2>
+    <p class="sec-intro">Signals sent into space and caught on the way down — the architecture of global coverage, from GPS to live television to internet at sea.</p>
+
+    <div class="satellite-grid reveal">
+      <div class="sat-card">
+        <span class="sat-icon">🌍</span>
+        <div class="sat-name">GEO</div>
+        <div class="sat-alt">Geostationary · ~35,786 km</div>
+        <div class="sat-desc">Orbits at the same speed as Earth's rotation, appearing stationary overhead. Ideal for TV broadcasting and weather monitoring — one satellite covers roughly ⅓ of Earth's surface. Limitation: high latency (~600 ms round trip) due to enormous altitude.</div>
+      </div>
+      <div class="sat-card">
+        <span class="sat-icon">🛰️</span>
+        <div class="sat-name">MEO</div>
+        <div class="sat-alt">Medium Earth Orbit · 2,000–35,786 km</div>
+        <div class="sat-desc">The orbit of GPS and navigation satellites. Offers a good balance of coverage area and signal delay. GPS uses a constellation of 24+ MEO satellites to triangulate any position on Earth to within metres — essential for aviation, shipping, and smartphones.</div>
+      </div>
+      <div class="sat-card">
+        <span class="sat-icon">⚡</span>
+        <div class="sat-name">LEO</div>
+        <div class="sat-alt">Low Earth Orbit · 200–2,000 km</div>
+        <div class="sat-desc">Close to Earth, meaning low latency (~20–40 ms) — comparable to fibre broadband. Used by Starlink, OneWeb, and Iridium. Requires large constellations of hundreds to thousands of satellites to maintain continuous global coverage.</div>
+      </div>
+    </div>
+
+    <div class="reveal" style="background:var(--ivory);border:1px solid var(--rule);padding:2rem;margin-bottom:1.5rem;">
+      <h3 style="font-family:'Italiana',serif;font-size:1.5rem;color:var(--rose-dk);margin-bottom:1rem;">How a Satellite Link Works</h3>
+      <p style="font-size:0.9rem;color:var(--ink-soft);line-height:1.85;margin-bottom:0.7rem;">A ground station transmits a signal on an <em style="color:var(--rose-dk)">uplink</em> frequency to the satellite. The satellite's <em style="color:var(--rose-dk)">transponder</em> receives, amplifies, and frequency-converts the signal before retransmitting it on a <em style="color:var(--rose-dk)">downlink</em> frequency back to Earth. Uplink and downlink use different frequencies to prevent interference between the outgoing and incoming signals.</p>
+      <p style="font-size:0.9rem;color:var(--ink-soft);line-height:1.85;">Signals weaken over distance (free-space path loss), so both the ground station's dish and the satellite's transponder must provide sufficient gain. Rain and atmospheric conditions can also attenuate signals — a phenomenon called <em style="color:var(--rose-dk)">rain fade</em>, which is particularly relevant at higher frequency bands like Ka-band.</p>
+    </div>
+
+    <table class="orbit-table reveal">
+      <thead>
+        <tr>
+          <th>Orbit</th>
+          <th>Altitude</th>
+          <th>Latency</th>
+          <th>Coverage per Satellite</th>
+          <th>Primary Use</th>
+          <th>Key Limitation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GEO</td>
+          <td>~35,786 km</td>
+          <td>~600 ms</td>
+          <td>~⅓ of Earth</td>
+          <td>TV broadcast, weather, VSAT</td>
+          <td>High latency; poor for real-time</td>
+        </tr>
+        <tr>
+          <td>MEO</td>
+          <td>2,000–35,786 km</td>
+          <td>~100–200 ms</td>
+          <td>Moderate</td>
+          <td>GPS / GNSS, navigation</td>
+          <td>More satellites needed than GEO</td>
+        </tr>
+        <tr>
+          <td>LEO</td>
+          <td>200–2,000 km</td>
+          <td>~20–40 ms</td>
+          <td>Small footprint</td>
+          <td>Starlink, Iridium, Earth imaging</td>
+          <td>Large constellation required; cost</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ETHERNET & WIRELESS (NEW) -->
+<div class="section" id="ethernet">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section IV · New</div>
+    <h2 class="sec-title">Ethernet, Wireless & Access Points</h2>
+    <p class="sec-intro">From the shared copper of hub-based Ethernet to the invisible radio waves of Wi-Fi — and the Access Points and PoE that bridge them together.</p>
+
+    <div class="eth-grid reveal">
+      <div class="eth-block">
+        <h3>Hub-Based Ethernet & CSMA/CD</h3>
+        <p>In hub-based Ethernet, all devices share a single collision domain. A hub broadcasts every incoming frame out to all ports — every device sees every packet. This created the need for <em style="color:var(--rose-dk)">CSMA/CD</em> (Carrier Sense Multiple Access with Collision Detection).</p>
+        <p>A device first <em style="color:var(--rose-dk)">listens</em> before transmitting. If the medium is busy, it waits. If two devices transmit simultaneously, a <em style="color:var(--rose-dk)">collision</em> occurs — both detect it, stop, wait a random backoff period, then retry. Hubs are now obsolete, replaced by switches that give each port its own collision domain — eliminating collisions entirely.</p>
+        <table class="compare-table">
+          <tr><th>Feature</th><th>Hub</th><th>Switch</th></tr>
+          <tr><td>Collision domain</td><td>Shared (all ports)</td><td>Per port (isolated)</td></tr>
+          <tr><td>Bandwidth</td><td>Shared among all</td><td>Dedicated per link</td></tr>
+          <tr><td>Intelligence</td><td>None — broadcasts all</td><td>Learns MAC addresses</td></tr>
+        </table>
+      </div>
+      <div class="eth-block">
+        <h3>Wireless Networks & CSMA/CA</h3>
+        <p>In wireless, collision <em style="color:var(--rose-dk)">detection</em> is impossible — a transmitting device cannot hear incoming signals over its own transmission. Wi-Fi uses <em style="color:var(--rose-dk)">CSMA/CA</em> (Collision Avoidance) instead: listen first, wait a random backoff even if the channel seems clear, then transmit.</p>
+        <p>Optional <em style="color:var(--rose-dk)">RTS/CTS</em> (Request to Send / Clear to Send) handshaking can reserve the medium, which helps overcome the <em style="color:var(--rose-dk)">hidden node problem</em> — where two devices cannot hear each other but both can hear the Access Point.</p>
+        <table class="compare-table">
+          <tr><th>Feature</th><th>CSMA/CD</th><th>CSMA/CA</th></tr>
+          <tr><td>Used in</td><td>Wired Ethernet (hubs)</td><td>Wireless Wi-Fi (802.11)</td></tr>
+          <tr><td>Collision handling</td><td>Detect, then retry</td><td>Avoid before sending</td></tr>
+          <tr><td>Mechanism</td><td>Random backoff after collision</td><td>Random backoff before transmit</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="eth-grid reveal" style="margin-top:2rem;">
+      <div class="eth-block">
+        <h3>The Access Point: Bridging Wired & Wireless</h3>
+        <p>An <em style="color:var(--rose-dk)">Access Point (AP)</em> connects the wireless segment to a wired Ethernet network. Wireless clients associate with the AP using an SSID and authentication credentials. The AP translates Wi-Fi frames to Ethernet frames and forwards them to the wired LAN through the switch.</p>
+        <p>Effective AP deployment requires careful <em style="color:var(--rose-dk)">placement</em> (no dead zones), <em style="color:var(--rose-dk)">channel selection</em> (avoid co-channel interference between neighbouring APs), and <em style="color:var(--rose-dk)">coverage overlap</em> of 10–15% for seamless roaming. VLANs can segment guest and corporate traffic for security.</p>
+      </div>
+      <div class="eth-block">
+        <h3>Power over Ethernet (PoE)</h3>
+        <p><em style="color:var(--rose-dk)">PoE</em> allows a single Ethernet cable to carry both data and electrical power. This eliminates the need for a separate power outlet at each Access Point — dramatically simplifying installation in ceilings, outdoor areas, and anywhere sockets are impractical.</p>
+        <p>A PoE-capable switch delivers power over the same Cat5e or Cat6 cable carrying data. Standards: <em style="color:var(--rose-dk)">PoE (802.3af)</em> provides 15.4 W; <em style="color:var(--rose-dk)">PoE+ (802.3at)</em> provides 30 W; <em style="color:var(--rose-dk)">PoE++ (802.3bt)</em> provides up to 90 W. Common PoE-powered devices: APs, IP cameras, and VoIP phones.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- (removed duplicate evolution block; content merged into Prelude) -->
+
+<!-- PGP & SECURITY (NEW) -->
+<div class="section" id="security">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section VI · New</div>
+    <h2 class="sec-title">Pretty Good Privacy & Network Security</h2>
+    <p class="sec-intro">How cryptography protects data in motion — from the mathematics of public-key encryption to the digital signatures that prove authenticity.</p>
+    <div class="about-cols" style="margin-top:1.2rem;">
+      <div class="about-block">
+        <h3>What PGP Does</h3>
+        <p>Created by Phil Zimmermann in 1991, PGP combines asymmetric (public/private key) and symmetric cryptography to provide confidentiality, integrity, and optional signing for messages and files.</p>
+        <p>Users share public keys; senders encrypt with the recipient's public key so only the holder of the private key can decrypt.</p>
+      </div>
+      <div class="about-block">
+        <h3>Why It Matters</h3>
+        <p>PGP made strong cryptography accessible to everyday users, influenced later standards (OpenPGP) and remains a foundational example of how cryptography preserves privacy and trust on open networks.</p>
+        <p>It emphasises key management, trust models (web of trust), and the practical trade-offs between usability and security.</p>
+      </div>
+    </div>
+
+    <div class="pgp-flow reveal">
+      <div class="pgp-step">
+        <div class="pgp-num">01</div>
+        <div class="pgp-title">Compose Message</div>
+        <div class="pgp-desc">Alice writes her plaintext message that she wants to send securely to Bob.</div>
+      </div>
+      <div class="pgp-step">
+        <div class="pgp-num">02</div>
+        <div class="pgp-title">Encrypt with Bob's Public Key</div>
+        <div class="pgp-desc">Alice encrypts using Bob's public key. Only Bob's private key can decrypt the ciphertext.</div>
+      </div>
+      <div class="pgp-step">
+        <div class="pgp-num">03</div>
+        <div class="pgp-title">Sign with Alice's Private Key</div>
+        <div class="pgp-desc">Alice signs the message hash with her private key — creating a digital signature proving her identity.</div>
+      </div>
+      <div class="pgp-step">
+        <div class="pgp-num">04</div>
+        <div class="pgp-title">Bob Decrypts & Verifies</div>
+        <div class="pgp-desc">Bob decrypts with his private key and verifies Alice's signature using her public key — confirming integrity and authenticity.</div>
+      </div>
+    </div>
+
+    <div class="security-cols reveal">
+      <div class="security-box">
+        <h4>Core Concepts of PGP</h4>
+        <ul class="security-list">
+          <li><strong>Public Key</strong> — shared openly; used to encrypt messages to you or verify your signature</li>
+          <li><strong>Private Key</strong> — kept secret; used to decrypt messages or create your digital signature</li>
+          <li><strong>Digital Signature</strong> — proves authenticity and integrity; cannot be forged without the private key</li>
+          <li><strong>Confidentiality</strong> — only the intended recipient can read the message</li>
+          <li><strong>Non-repudiation</strong> — the sender cannot deny having sent a signed message</li>
+          <li><strong>Symmetric session key</strong> — PGP uses asymmetric keys to exchange a faster symmetric key for bulk data encryption</li>
+          <li><strong>Web of Trust</strong> — PGP's decentralised model for validating public key authenticity</li>
+        </ul>
+      </div>
+      <div class="security-box">
+        <h4>Broader Network Security</h4>
+        <ul class="security-list">
+          <li><strong>TLS / SSL</strong> — secures web traffic (HTTPS); asymmetric for handshake, symmetric for data</li>
+          <li><strong>Firewalls</strong> — filter traffic by rules; stateful firewalls track connection state</li>
+          <li><strong>VPNs</strong> — encrypt all traffic between endpoints; create a secure tunnel over public internet</li>
+          <li><strong>WPA3</strong> — current Wi-Fi security standard; replaces broken WEP and flawed WPA2</li>
+          <li><strong>MAC Address Filtering</strong> — allows only approved hardware addresses on a network segment</li>
+          <li><strong>CIA Triad</strong> — Confidentiality, Integrity, Availability: the three pillars of information security</li>
+          <li><strong>IDS / IPS</strong> — intrusion detection and prevention systems monitor for attack patterns</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPICS -->
+<div class="section petal-bg" id="topics">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section VII</div>
+    <h2 class="sec-title">What I Learnt</h2>
+    <p class="sec-intro">Six pillars of data communications that form the complete picture — from raw signal physics to the protocols that govern every packet.</p>
+    <div class="topics-masonry">
+      <div class="topic-tile">
+        <span class="tile-num">i.</span>
+        <div class="tile-title">Signals & Transmission</div>
+        <p class="tile-body">Analogue versus digital signals, bandwidth, frequency, and Shannon's Channel Capacity theorem. How data travels as electromagnetic energy through guided media (copper, fibre optic) and unguided media (radio waves, microwaves). Signal attenuation and noise define the real limits of any link.</p>
+        <div class="topic-extra"><strong>Additional:</strong> Analogue signals are continuous waves susceptible to noise accumulation; digital signals are discrete pulses that can be perfectly regenerated. Bandwidth (Hz) and data rate (bps) are related but distinct — Shannon's theorem C = B·log₂(1 + S/N) ties them together with the signal-to-noise ratio. Nyquist's theorem sets the maximum data rate for a noiseless channel as 2B·log₂(V), where V is the number of signal levels.</div>
+      </div>
+      <div class="topic-tile">
+        <span class="tile-num">ii.</span>
+        <div class="tile-title">The OSI & TCP/IP Models</div>
+        <p class="tile-body">The 7-layer OSI model gives every engineer a shared language: Physical, Data Link, Network, Transport, Session, Presentation, Application. TCP/IP compresses this into 4 practical layers and powers the entire internet. Each layer serves — and is served by — the layers around it.</p>
+        <div class="topic-extra"><strong>Additional:</strong> Encapsulation adds a header (and sometimes trailer) at each layer on the way down — bits, frames, packets, segments, data. Decapsulation strips them on the way up. The PDU name changes at each layer: bits (Physical), frames (Data Link), packets (Network), segments (Transport), data (upper layers). TCP/IP layers: Link, Internet, Transport, Application.</div>
+      </div>
+      <div class="topic-tile">
+        <span class="tile-num">iii.</span>
+        <div class="tile-title">Error Detection & Correction</div>
+        <p class="tile-body">No transmission medium is perfect. Parity bits catch single-bit errors. Cyclic Redundancy Checks (CRC) detect burst errors. Hamming codes correct errors automatically. ARQ protocols request retransmission when errors slip through. Together they give us reliable communication over unreliable channels.</p>
+        <div class="topic-extra"><strong>Additional:</strong> A single parity bit detects odd numbers of bit errors but cannot locate them. CRC uses polynomial division — the remainder becomes the frame check sequence appended to each frame. Hamming codes add redundant bits at power-of-two positions to both detect and correct single-bit errors. ARQ variants: Stop-and-Wait (simple, inefficient), Go-Back-N, and Selective Repeat (most efficient).</div>
+      </div>
+      <div class="topic-tile">
+        <span class="tile-num">iv.</span>
+        <div class="tile-title">Network Topologies</div>
+        <p class="tile-body">Bus, star, ring, mesh, and hybrid topologies each carry distinct trade-offs in fault tolerance, cost, and performance. The star topology dominates modern local networks due to centralised management. The internet itself is a mesh of meshes — redundant paths ensure that information always finds a route.</p>
+        <div class="topic-extra"><strong>Additional:</strong> Bus topology uses a single shared cable — simple but a single break disables the entire network. Ring topology passes a token to grant transmission rights, avoiding collisions but making any break disruptive. Full-mesh provides maximum redundancy (n(n−1)/2 links for n nodes) but is expensive. Hybrid topologies — such as star-bus or star-ring — combine advantages of multiple layouts. VLANs create logical topologies independent of physical layout.</div>
+      </div>
+      <div class="topic-tile">
+        <span class="tile-num">v.</span>
+        <div class="tile-title">Multiplexing & Switching</div>
+        <p class="tile-body">TDM, FDM, and WDM allow multiple conversations to share one medium simultaneously. Circuit switching reserves a dedicated end-to-end path. Packet switching — the internet's core innovation — breaks data into independent packets that route separately and reassemble at the destination with remarkable efficiency.</p>
+        <div class="topic-extra"><strong>Additional:</strong> FDM assigns different frequency bands to each signal simultaneously — the principle behind radio stations and cable TV. TDM allocates fixed time slots in rotation — used in traditional telephone networks. WDM multiplexes different wavelengths of light onto a single fibre, enabling terabit transmission. Statistical TDM dynamically assigns slots only to active channels, improving efficiency. Packet switching adds overhead per packet but is far more resilient and efficient than circuit switching for bursty data traffic.</div>
+      </div>
+      <div class="topic-tile">
+        <span class="tile-num">vi.</span>
+        <div class="tile-title">Protocols & Security</div>
+        <p class="tile-body">HTTP, FTP, SMTP, and DNS operate at the application layer. TLS/SSL encryption secures data in transit. MAC addresses identify devices at the link layer; IP addresses enable routing across the network layer. Together they form the identity, addressing, and security system of the entire digital world.</p>
+        <div class="topic-extra"><strong>Additional:</strong> TCP provides reliable, ordered, connection-oriented delivery with flow control (sliding window) and congestion control. UDP is connectionless and fast — used for streaming, DNS, and gaming where speed matters more than guaranteed delivery. IPv4 uses 32-bit addresses (approx. 4.3 billion); IPv6 uses 128-bit addresses (virtually unlimited). ARP resolves IP addresses to MAC addresses on local networks. NAT allows multiple devices to share one public IP address.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO -->
+<div class="section" id="video" style="text-align:center;">
+  <div class="section-inner">
+    <div class="sec-eyebrow" style="justify-content:center;">Section VIII</div>
+    <h2 class="sec-title">Watch & Learn</h2>
+    <p class="sec-intro" style="margin:0 auto 2.5rem;">A beautifully explained introduction to data communications and networking — the same concepts that form the heart of this study.</p>
+    <div class="video-container reveal">
+      <iframe width="560" height="315" src="https://www.youtube.com/embed/m5ZqCDQ8jBM?si=kSUuwmJaQEokM14O" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <p style="margin-top:1.2rem;font-family:'EB Garamond',serif;font-style:italic;font-size:0.9rem;color:var(--taupe);">Data Communications & Networking — Computer Science Fundamentals</p>
+  </div>
+</div>
+
+<!-- INSPIRATION -->
+<div class="section alt-bg" id="inspiration">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section IX</div>
+    <h2 class="sec-title">What Inspires Me</h2>
+    <p class="sec-intro">Three ideas that keep me captivated by data communications — and remind me why understanding networks matters deeply.</p>
+    <div class="inspo-list">
+      <div class="inspo-item">
+        <div class="inspo-num">1</div>
+        <div>
+          <p class="inspo-quote">"The internet is the world's largest experiment in anarchy — and it works because of protocols."</p>
+          <div class="inspo-attr">Vint Cerf · Co-inventor of TCP/IP</div>
+          <p class="inspo-body">What I find breathtaking is that billions of devices — manufactured by different companies, running different systems, speaking different languages — communicate seamlessly every second. Protocols are civilisation's quiet agreements. They are proof that when humans share a common language, anything is possible.</p>
+        </div>
+      </div>
+      <div class="inspo-item">
+        <div class="inspo-num">2</div>
+        <div>
+          <p class="inspo-quote">"Information is the resolution of uncertainty."</p>
+          <div class="inspo-attr">Claude Shannon · Father of Information Theory</div>
+          <p class="inspo-body">Shannon's mathematics showed that information itself can be measured — in bits — and that you can engineer systems to transmit it with provable reliability across imperfect channels. The elegance of this insight moves me: the universe allows us to quantify knowledge and move it across space. That is extraordinary.</p>
+        </div>
+      </div>
+      <div class="inspo-item">
+        <div class="inspo-num">3</div>
+        <div>
+          <p class="inspo-quote">"We are building the nervous system of humanity — and we have barely begun."</p>
+          <div class="inspo-attr">OKULEY MERCY NAA NORKOR · On studying data communications</div>
+          <p class="inspo-body">Africa has 1.4 billion people and rapidly growing connectivity infrastructure. As a student learning these systems, I feel a profound sense of purpose — that understanding how information flows puts me in a position to help build the networks that will transform my continent. Data communications is not just a subject. It is a responsibility.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESOURCES -->
+<div class="section" id="resources">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Section X</div>
+    <h2 class="sec-title">Resources & Links</h2>
+    <p class="sec-intro">Essential references, my written assignment, and curated reading for anyone who wishes to explore data communications further.</p>
+    <div class="res-grid">
+      <a class="res-card" href="https://www.forouzan.com/data-communications-and-networking/" target="_blank" rel="noopener">
+        <div class="res-type">📖 Primary Textbook</div>
+        <div class="res-title">Data Communications & Networking — Forouzan</div>
+        <p class="res-desc">The definitive course textbook by Behrouz Forouzan. Covers every layer of the OSI model with exceptional clarity, worked examples, and precise diagrams. The foundation of everything I have studied.</p>
+        <div class="res-link">Open resource</div>
+      </a>
+      <a class="res-card" href="https://www.cloudflare.com/learning/network-layer/what-is-the-network-layer/" target="_blank" rel="noopener">
+        <div class="res-type">🌐 Reference Guide</div>
+        <div class="res-title">Cloudflare Learning Centre</div>
+        <p class="res-desc">Among the finest free resources for networking concepts online — DNS, TLS, routing, DDoS, and more, explained with precision and beautiful diagrams. Invaluable as a complement to formal study.</p>
+        <div class="res-link">Open resource</div>
+      </a>
+      <a class="res-card" href="https://docs.google.com/document/d/1Ogqbyru7Ib9Qp4jApj2e6duiKNNxvucu/edit?usp=sharing&ouid=114511506523422830340&rtpof=true&sd=true" target="_blank" rel="noopener">
+        <div class="res-type">📝 Written Assignment</div>
+        <div class="res-title">My Word Assignment — Data Communications</div>
+        <p class="res-desc">My written assignment submitted for this module — covering signal types, OSI model layers, network protocols, error detection methods, and the fundamentals of network security.</p>
+        <div class="res-link">Open resource</div>
+      </a>
+      <a class="res-card" href="https://www.ietf.org/rfc/rfc793.txt" target="_blank" rel="noopener">
+        <div class="res-type">📄 Primary Source</div>
+        <div class="res-title">RFC 793 — TCP Specification</div>
+        <p class="res-desc">The original 1981 specification for the Transmission Control Protocol. Reading the source document that defines reliable internet communication is a humbling and illuminating experience.</p>
+        <div class="res-link">Open resource</div>
+      </a>
+      <a class="res-card" href="https://www.coursera.org/learn/computer-networking" target="_blank" rel="noopener">
+        <div class="res-type">🎓 Online Course</div>
+        <div class="res-title">Google — Bits & Bytes of Computer Networking</div>
+        <p class="res-desc">A free, thorough Coursera course by Google covering TCP/IP, DNS, VPNs, and cloud networking. An excellent supplement to classroom study with hands-on exercises and clear video explanations.</p>
+        <div class="res-link">Open resource</div>
+      </a>
+      <a class="res-card" href="https://www.wireshark.org/" target="_blank" rel="noopener">
+        <div class="res-type">🔬 Practical Tool</div>
+        <div class="res-title">Wireshark — Network Protocol Analyser</div>
+        <p class="res-desc">The industry-standard tool for capturing and inspecting real network packets. Watching live TCP/IP traffic is the most powerful way to transform theoretical knowledge into true understanding.</p>
+        <div class="res-link">Open resource</div>
+      </a>
+    </div>
+  </div>
+</div>
+ 
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <span class="footer-script">Data Communications</span>
+    <span class="footer-sub">A study in connection · Pentecost University</span>
+  </div>
+  <div class="footer-mid">
+    OKULEY MERCY NAA NORKOR<br/>
+    PUIS24210041<br/>
+    ✦<br/>
+    ISA · Industrial Software Engineering · Pentecost University
+  </div>
+  <div class="footer-right">
+    Every signal has a source.<br/>
+    Every packet has a destination.<br/>
+    Every student has a purpose.
+  </div>
+</footer>
+
+<script>
+/* SCROLL REVEAL */
+const items = document.querySelectorAll('.topic-tile,.inspo-item,.res-card,.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('vis'), i * 90);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+items.forEach(el => obs.observe(el));
+
+/* NAV ACTIVE */
+const secs = document.querySelectorAll('[id]');
+const links = document.querySelectorAll('.nav-links a');
+const navObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + e.target.id ? 'var(--rose-dk)' : '';
+      });
+    }
+  });
+}, { threshold: 0.4 });
+secs.forEach(s => navObserver.observe(s));
+</script>
+</body>
+</html>
